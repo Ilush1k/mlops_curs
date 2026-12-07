@@ -5,7 +5,7 @@
 - Репозиторий: https://github.com/Ilush1k/mlops_curs
 - Основная ветка: `main`
 - Итоговый Git tag: `v1.0.0`
-- Итоговый commit SHA (для tag `v1.0.0`): `ЗАПОЛНИТЬ_ПОСЛЕ_МЕРЖА_PR5`
+- Итоговый commit SHA: определяется по тегу `v1.0.0` (`git rev-parse v1.0.0`)
 - GitHub Actions CI: https://github.com/Ilush1k/mlops_curs/actions
 
 ## ClearML: данные, эксперименты и итоговая модель
