@@ -120,7 +120,7 @@ def prepare_version(config, version, upload=True, parent_id=None):
     dataset_id = None
     if upload:
         dataset = Dataset.create(
-            dataset_project=config.clearml.dataset_project,
+            dataset_project=config.clearml.project_name,
             dataset_name=config.clearml.dataset_name,
             dataset_version=version,
             parent_datasets=[parent_id] if parent_id else None,

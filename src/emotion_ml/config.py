@@ -8,7 +8,6 @@ from pydantic import BaseModel, Field
 
 class ClearMLConfig(BaseModel):
     project_name: str = Field(min_length=1)
-    dataset_project: str = Field(min_length=1)
     dataset_name: str = Field(min_length=1)
 
 
@@ -41,8 +40,6 @@ class TrainConfig(BaseModel):
 
 class InferenceConfig(BaseModel):
     model_dir: Path
-    host: str = Field(min_length=1)
-    port: int = Field(gt=0, lt=65536)
     max_text_length: int = Field(gt=0)
 
 
@@ -55,7 +52,7 @@ class AppConfig(BaseModel):
 def load_env():
     env_file = Path(".env")
     if env_file.is_file():
-        load_dotenv(env_file, override=True)
+        load_dotenv(env_file, override=False)
 
 
 def load_config(config_path=None):

@@ -38,7 +38,7 @@ def load_splits(config, use_clearml, dataset_id=None):
             dataset = Dataset.get(dataset_id=dataset_id)
         else:
             dataset = Dataset.get(
-                dataset_project=config.clearml.dataset_project,
+                dataset_project=config.clearml.project_name,
                 dataset_name=config.clearml.dataset_name,
                 dataset_version=config.train.dataset_version,
             )
