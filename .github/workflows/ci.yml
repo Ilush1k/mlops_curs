@@ -60,7 +60,7 @@ jobs:
           CLEARML_FILES_HOST: https://files.clear.ml
           CLEARML_API_ACCESS_KEY: ${{ secrets.CLEARML_API_ACCESS_KEY }}
           CLEARML_API_SECRET_KEY: ${{ secrets.CLEARML_API_SECRET_KEY }}
-          CLEARML_MODEL_ID: 98463c18f6de4a8689796956672496ee
+          CLEARML_MODEL_ID: 71cca6b45c944bc491d92d50a85ea6b3
         run: |
           mkdir -p models/current
           chmod 777 models/current
