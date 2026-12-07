@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install --no-cache-dir poetry==2.5.1
+          poetry install --no-interaction --no-ansi
+
+      - name: Lint and format check
+        run: |
+          poetry run ruff check .
+          poetry run ruff format --check .
+
+      - name: Run tests and coverage
+        run: |
+          poetry run pytest --cov=emotion_ml --cov-fail-under=75 --cov-report=xml:coverage.xml --junitxml=junit.xml
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-and-coverage-reports
+          path: |
+            junit.xml
+            coverage.xml
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t emotion-ml:${{ github.sha }} .
+
+      - name: Download model from ClearML
+        env:
+          CLEARML_WEB_HOST: https://app.clear.ml
+          CLEARML_API_HOST: https://api.clear.ml
+          CLEARML_FILES_HOST: https://files.clear.ml
+          CLEARML_API_ACCESS_KEY: ${{ secrets.CLEARML_API_ACCESS_KEY }}
+          CLEARML_API_SECRET_KEY: ${{ secrets.CLEARML_API_SECRET_KEY }}
+          CLEARML_MODEL_ID: 98463c18f6de4a8689796956672496ee
+        run: |
+          mkdir -p models/current
+          chmod 777 models/current
+          docker run --rm \
+            -e CLEARML_WEB_HOST -e CLEARML_API_HOST -e CLEARML_FILES_HOST \
+            -e CLEARML_API_ACCESS_KEY -e CLEARML_API_SECRET_KEY -e CLEARML_MODEL_ID \
+            -v "${PWD}/models/current:/app/model" \
+            emotion-ml:${{ github.sha }} \
+            python -m emotion_ml.download_model
+
+      - name: Smoke test container
+        run: |
+          docker run -d --name emotion-smoke -p 8000:8000 \
+            -v "${PWD}/models/current:/app/model:ro" \
+            emotion-ml:${{ github.sha }}
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8000/health && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/health
+          curl -fsS -X POST http://127.0.0.1:8000/predict \
+            -H "Content-Type: application/json" \
+            -d '{"text":"I am so happy today!"}'
+
+      - name: Cleanup container
+        if: always()
+        run: docker rm -f emotion-smoke || true
