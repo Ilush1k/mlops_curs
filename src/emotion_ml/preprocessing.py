@@ -2,7 +2,6 @@ import re
 
 import contractions
 import emoji
-import pandas as pd
 
 SMILE_MEANINGS = {
     ":)": "smiling face",
@@ -60,8 +59,8 @@ EXTRA_CONTRACTIONS = {
     "oughtn t": "ought not",
 }
 
-for _original, _replacement in EXTRA_CONTRACTIONS.items():
-    contractions.add(_original, _replacement)
+for original, replacement in EXTRA_CONTRACTIONS.items():
+    contractions.add(original, replacement)
 
 HTML_FRAGMENTS = (
     "a class post count link href",
@@ -98,13 +97,13 @@ SKIP_WORDS = {
 BOUNDARIES = {"but", "however", "although", "though", "yet", "and", "or"}
 
 
-def clean_source_rows(df: pd.DataFrame) -> pd.DataFrame:
+def clean_source_rows(df):
     df = df.dropna(subset=["text", "emotion"])
     df = df.drop_duplicates()
     return df.drop_duplicates(subset="text", keep=False).copy()
 
 
-def replace_emotions(text: str) -> str:
+def replace_emotions(text):
     parts = re.split(r"(https?://\S+|www\.\S+)", text, flags=re.IGNORECASE)
     for i in range(0, len(parts), 2):
         part = parts[i]
@@ -119,13 +118,13 @@ def replace_emotions(text: str) -> str:
     return "".join(parts)
 
 
-def expand_contractions(text: str) -> str:
+def expand_contractions(text):
     text = contractions.fix(text)
     text = re.sub(r"\bcannot\b", "can not", text)
     return text.lower()
 
 
-def clean_links(text: str) -> str:
+def clean_links(text):
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"https?://\S+|www\.\S+", " ", text, flags=re.IGNORECASE)
     for fragment in HTML_FRAGMENTS:
@@ -134,12 +133,12 @@ def clean_links(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def clean_letters(text: str) -> str:
+def clean_letters(text):
     text = re.sub(r"[^a-z\s]", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
 
-def join_negations(text: str) -> str:
+def join_negations(text):
     words = text.split()
     result = words.copy()
     for i, word in enumerate(words):
@@ -153,7 +152,7 @@ def join_negations(text: str) -> str:
     return " ".join(result)
 
 
-def prepare_text(text: str) -> str:
+def prepare_text(text):
     text = text.lower().replace("’", "'")
     text = replace_emotions(text)
     text = expand_contractions(text)
@@ -162,7 +161,7 @@ def prepare_text(text: str) -> str:
     return join_negations(text)
 
 
-def prepare_dataframe(df: pd.DataFrame) -> pd.DataFrame:
+def prepare_dataframe(df):
     prepared = df.copy()
     prepared["prepared_text"] = prepared["text"].apply(prepare_text)
     prepared = prepared[prepared["prepared_text"].ne("")].copy()
