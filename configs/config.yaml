@@ -1,0 +1,45 @@
+clearml:
+  project_name: emotion-classification
+  dataset_project: emotion-classification
+  dataset_name: emotion-dataset
+
+train:
+  raw_parquet_path: data/raw/emotion.parquet
+  source_url: https://huggingface.co/datasets/dair-ai/emotion/resolve/refs%2Fconvert%2Fparquet/unsplit/train/0000.parquet
+  expected_raw_sha256: ba60fe890562b2770967d63f9d7eb104691e028ca68716cd4e926996ecb31441
+  versions_dir: data/versions
+  models_dir: models
+  dataset_version: v2
+  sample_sizes:
+    v1: 3000
+    v2: 10000
+  test_size: 0.2
+  val_ratio_in_remainder: 0.5
+  random_state: 42
+  tfidf:
+    max_features: 50000
+    min_df: 2
+    ngram_range: [1, 2]
+    sublinear_tf: true
+  experiments:
+    - name: tfidf_multinomial_nb
+      model_type: multinomial_nb
+      params:
+        alpha: 0.1
+    - name: tfidf_complement_nb
+      model_type: complement_nb
+      params:
+        alpha: 0.3
+    - name: tfidf_logistic_regression
+      model_type: logistic_regression
+      params:
+        C: 3.0
+        class_weight: balanced
+        max_iter: 1000
+        random_state: 42
+
+inference:
+  model_dir: models/current
+  host: 0.0.0.0
+  port: 8000
+  max_text_length: 2000
