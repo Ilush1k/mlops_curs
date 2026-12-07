@@ -128,6 +128,7 @@ def train_all(config, use_clearml=True, dataset_id=None):
                 project_name=config.clearml.project_name,
                 task_name=exp.name,
                 reuse_last_task_id=False,
+                output_uri=True,
             )
             task.connect(
                 {

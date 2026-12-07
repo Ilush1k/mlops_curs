@@ -17,12 +17,14 @@ def download_model(config, model_id=None):
     output_dir.mkdir(parents=True, exist_ok=True)
 
     model = Model(model_id=resolved_id)
-    shutil.copy2(Path(model.get_local_copy()), output_dir / "model.joblib")
-    if model.task:
-        task = Task.get_task(task_id=model.task)
-        if "model_metadata" in task.artifacts:
-            meta_src = Path(task.artifacts["model_metadata"].get_local_copy())
-            shutil.copy2(meta_src, output_dir / "metadata.json")
+    task = Task.get_task(task_id=model.task)
+    model_src = model.get_local_copy() or task.artifacts["model_bundle"].get_local_copy()
+    shutil.copy2(Path(model_src), output_dir / "model.joblib")
+    if "model_metadata" in task.artifacts:
+        shutil.copy2(
+            Path(task.artifacts["model_metadata"].get_local_copy()),
+            output_dir / "metadata.json",
+        )
     return output_dir
 
 
