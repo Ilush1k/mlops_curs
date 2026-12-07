@@ -8,7 +8,6 @@ train:
   source_url: https://huggingface.co/datasets/dair-ai/emotion/resolve/refs%2Fconvert%2Fparquet/unsplit/train/0000.parquet
   expected_raw_sha256: ba60fe890562b2770967d63f9d7eb104691e028ca68716cd4e926996ecb31441
   versions_dir: data/versions
-  models_dir: models
   dataset_version: v2
   sample_sizes:
     v1: 3000

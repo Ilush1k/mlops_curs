@@ -30,7 +30,6 @@ class TrainConfig(BaseModel):
     source_url: str = Field(min_length=1)
     expected_raw_sha256: str = Field(min_length=1)
     versions_dir: Path
-    models_dir: Path
     dataset_version: str = Field(min_length=1)
     sample_sizes: dict[str, int]
     test_size: float = Field(gt=0.0, lt=1.0)
